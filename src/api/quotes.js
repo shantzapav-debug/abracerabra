@@ -73,13 +73,19 @@ export async function submitQuote(payload) {
       method: 'POST',
       body: JSON.stringify(body),
     });
+    if (!result?.success) {
+      const err = new Error(result?.detail || 'Quote could not be saved');
+      err.result = result;
+      throw err;
+    }
     return {
-      success: result.success,
+      success: true,
       lead_id: result.lead_id,
       ref: result.ref,
       submittedAt: new Date().toISOString(),
     };
   } catch (err) {
+    if (!import.meta.env.DEV) throw err;
     console.warn('[Abracerabra] quote API unreachable, using local mock', err);
     return mockSubmit(payload);
   }

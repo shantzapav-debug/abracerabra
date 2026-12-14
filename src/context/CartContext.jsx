@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { useLanguage } from './LanguageContext';
 import { useToast } from './ToastContext';
+import { trackFunnel } from '../track';
 
 const CART_KEY = 'abracerabra_rfq_cart';
 
@@ -59,6 +60,7 @@ export function CartProvider({ children }) {
         ]);
         toast(t('toast.added'), 'success');
       }
+      trackFunnel('add_to_quote', { product: product.id, items: qty });
       return true;
     },
     [cart, t, toast],

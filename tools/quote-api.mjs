@@ -7,6 +7,7 @@ import http from "node:http";
 import { getPublicCatalog, PRODUCTS_CACHE_CONTROL } from "../lib/catalog.mjs";
 import { submitLogistics, verifyLogisticsLink } from "../lib/logistics.mjs";
 import { createQuote } from "../lib/quote.mjs";
+import { funnelEventName, funnelSummary, saveFunnelEvent } from "../lib/records.mjs";
 
 const PORT = Number(process.env.PORT || 8000);
 
@@ -69,7 +70,26 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && url.pathname === "/api/quote") {
-      return send(res, 200, await createQuote(await readJson(req)));
+      const result = await createQuote(await readJson(req));
+      const status = result.success ? 200 : result.detail && result.detail.startsWith("A quote needs") ? 400 : 503;
+      return send(res, status, result);
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/track") {
+      const body = await readJson(req);
+      const name = funnelEventName(body.name);
+      if (!name) return send(res, 400, { detail: "Unknown event" });
+      const saved = await saveFunnelEvent({
+        name,
+        path: body.path,
+        product: body.product,
+        items: body.items,
+      });
+      return send(res, saved ? 202 : 503, { ok: saved });
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/traffic") {
+      return send(res, 200, await funnelSummary(), { "Cache-Control": "no-store" });
     }
 
     if (req.method === "POST" && url.pathname === "/api/logistics") {

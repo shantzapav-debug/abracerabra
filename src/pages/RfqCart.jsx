@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { submitQuote } from '../api';
+import { trackFunnel } from '../track';
 import ProductImage from '../components/ProductImage';
 import QtyControl from '../components/QtyControl';
 
@@ -151,6 +152,7 @@ export default function RfqCart() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error(err);
+      trackFunnel('rfq_submit_failed', { path: '/rfq-cart', items: cart.length });
       toast('Submit failed', 'error');
     } finally {
       setSubmitting(false);
