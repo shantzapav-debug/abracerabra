@@ -105,6 +105,9 @@ export default function Header() {
           <NavLink to="/catalog" onClick={closeMenu}>
             {t('nav.catalog')}
           </NavLink>
+          <NavLink to="/manufacturing" onClick={closeMenu}>
+            {t('nav.manufacturing')}
+          </NavLink>
         </nav>
 
         <div className="header-actions">
