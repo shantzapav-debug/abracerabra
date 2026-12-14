@@ -73,14 +73,14 @@ function HeroBackground({ reduceMotion }) {
 
   if (reduceMotion) {
     return (
-      <div className="hero-bg" aria-hidden="true">
+      <div className="hero-media" aria-hidden="true">
         <img className="hero-video" src={clip.poster} alt="" />
       </div>
     );
   }
 
   return (
-    <div className="hero-bg" aria-hidden="true">
+    <div className="hero-media" aria-hidden="true">
       <video
         key={clip.src}
         ref={videoRef}
@@ -121,8 +121,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <HeroBackground reduceMotion={reduceMotion} />
-        <div className="container hero-inner">
+        <div className="hero-copy">
           <p className="hero-eyebrow">{t('hero.eyebrow')}</p>
           <h1>{t('hero.headline')}</h1>
           <p className="hero-lead">{t('hero.lead')}</p>
@@ -135,6 +134,7 @@ export default function Home() {
             </Link>
           </div>
         </div>
+        <HeroBackground reduceMotion={reduceMotion} />
       </section>
 
       <section className="section intro-section">
