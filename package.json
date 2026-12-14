@@ -16,7 +16,8 @@
     "@vercel/blob": "^2.9.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "resend": "^6.44.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

@@ -175,4 +175,12 @@ assert.equal(row.company, "Acme Ceramics");
 assert.match(row.cart_json, /OD 10 mm/);
 assert.match(row.delivery_json, /Dock 2/);
 
+const { formatQuoteEmail, QUOTE_NOTIFY_EMAIL } = await import("../lib/quote-mail.mjs");
+assert.equal(QUOTE_NOTIFY_EMAIL, "badari@abracerabra.com");
+const mail = formatQuoteEmail(lead);
+assert.match(mail.subject, /Acme Ceramics/);
+assert.match(mail.text, /OD 10 mm/);
+assert.match(mail.text, /buyer@example.com/);
+assert.match(mail.text, /Dock 2/);
+
 console.log("catalog contract ok");
