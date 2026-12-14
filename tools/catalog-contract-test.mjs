@@ -182,5 +182,10 @@ assert.match(mail.subject, /Acme Ceramics/);
 assert.match(mail.text, /OD 10 mm/);
 assert.match(mail.text, /buyer@example.com/);
 assert.match(mail.text, /Dock 2/);
+assert.match(mail.html, /<table/);
+assert.match(mail.html, /Requested products/);
+assert.match(mail.html, /Who requested/);
+assert.match(mail.html, /OD 10 mm/);
+assert.match(mail.html, /buyer@example.com/);
 
 console.log("catalog contract ok");
