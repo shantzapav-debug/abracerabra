@@ -7,13 +7,32 @@ import { submitQuote } from '../api';
 import ProductImage from '../components/ProductImage';
 import QtyControl from '../components/QtyControl';
 
-const FIELDS = ['name', 'country', 'state', 'city', 'email', 'mobile'];
+const FIELDS = ['company', 'name', 'country', 'state', 'city', 'email', 'mobile', 'specification'];
+
+const TRANSPORT_MODES = [
+  { value: 'Road', labelKey: 'logistics.mode.road' },
+  { value: 'Rail', labelKey: 'logistics.mode.rail' },
+  { value: 'Air', labelKey: 'logistics.mode.air' },
+  { value: 'Sea', labelKey: 'logistics.mode.sea' },
+  { value: 'Courier', labelKey: 'logistics.mode.courier' },
+  { value: 'Customer pickup', labelKey: 'logistics.mode.pickup' },
+];
+
+const EMPTY_DELIVERY = {
+  address: '',
+  landmark: '',
+  location: '',
+  mode_of_transport: '',
+  preferred_delivery_date: '',
+  notes: '',
+};
 
 export default function RfqCart() {
   const { t } = useLanguage();
   const {
     cart,
     updateCartQty,
+    updateCartNote,
     removeFromCart,
     clearCart,
     cartTotals,
@@ -22,13 +41,16 @@ export default function RfqCart() {
   const { toast } = useToast();
   const [submitResult, setSubmitResult] = useState(null);
   const [form, setForm] = useState({
+    company: '',
     name: '',
     country: '',
     state: '',
     city: '',
     email: '',
     mobile: '',
+    specification: '',
   });
+  const [delivery, setDelivery] = useState(EMPTY_DELIVERY);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -74,10 +96,14 @@ export default function RfqCart() {
     setErrors((e) => ({ ...e, [key]: false }));
   };
 
+  const setDeliveryField = (key, value) => {
+    setDelivery((current) => ({ ...current, [key]: value }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!cart.length) {
-      toast('Cart is empty', 'error');
+      toast(t('cart.empty'), 'error');
       return;
     }
     if (!moqOk) {
@@ -96,17 +122,26 @@ export default function RfqCart() {
     });
     setErrors(nextErrors);
     if (!ok) {
-      toast('Please fill all required fields', 'error');
+      toast(t('form.fill'), 'error');
       return;
     }
 
     setSubmitting(true);
     try {
       const contact = Object.fromEntries(
-        FIELDS.map((f) => [f, form[f].trim()]),
+        ['company', 'name', 'country', 'state', 'city', 'email', 'mobile'].map((f) => [f, form[f].trim()]),
       );
       const result = await submitQuote({
         contact,
+        specification: form.specification.trim(),
+        delivery: {
+          address: delivery.address.trim(),
+          landmark: delivery.landmark.trim(),
+          location: delivery.location.trim(),
+          mode_of_transport: delivery.mode_of_transport.trim(),
+          preferred_delivery_date: delivery.preferred_delivery_date,
+          notes: delivery.notes.trim(),
+        },
         items: cart.map((i) => ({ ...i })),
         totals,
       });
@@ -191,6 +226,15 @@ export default function RfqCart() {
                           {t('remove')}
                         </button>
                       </div>
+                      <label className="cart-line-note">
+                        <span>{t('form.lineNote')}</span>
+                        <input
+                          type="text"
+                          value={item.note || ''}
+                          placeholder={t('form.lineNote.ph')}
+                          onChange={(event) => updateCartNote(item.productId, event.target.value)}
+                        />
+                      </label>
                     </div>
                   </div>
                 );
@@ -218,6 +262,23 @@ export default function RfqCart() {
                 </div>
                 <form onSubmit={handleSubmit} noValidate>
                   <div className="form-grid">
+                    <div className="form-group full">
+                      <label>
+                        {t('form.company')} <span className="req">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="organization"
+                        autoComplete="organization"
+                        placeholder={t('form.company.ph')}
+                        value={form.company}
+                        className={errors.company ? 'error' : ''}
+                        onChange={(e) => setField('company', e.target.value)}
+                      />
+                      {errors.company && (
+                        <span className="form-error show">{t('form.required')}</span>
+                      )}
+                    </div>
                     <div className="form-group full">
                       <label>
                         {t('form.name')} <span className="req">*</span>
@@ -316,7 +377,95 @@ export default function RfqCart() {
                         <span className="form-error show">{t('form.required')}</span>
                       )}
                     </div>
+                    <div className="form-group full">
+                      <label>
+                        {t('form.specification')} <span className="req">*</span>
+                      </label>
+                      <textarea
+                        name="specification"
+                        rows={4}
+                        placeholder={t('form.specification.ph')}
+                        value={form.specification}
+                        className={errors.specification ? 'error' : ''}
+                        onChange={(e) => setField('specification', e.target.value)}
+                      />
+                      {errors.specification && (
+                        <span className="form-error show">{t('form.required')}</span>
+                      )}
+                    </div>
                   </div>
+                  <fieldset className="rfq-delivery">
+                    <legend>{t('form.delivery')}</legend>
+                    <p className="form-lead">{t('form.delivery.lead')}</p>
+                    <div className="form-grid">
+                      <div className="form-group full">
+                        <label htmlFor="rfq-address">{t('logistics.address')}</label>
+                        <textarea
+                          id="rfq-address"
+                          name="address"
+                          rows={2}
+                          autoComplete="street-address"
+                          placeholder={t('logistics.address.ph')}
+                          value={delivery.address}
+                          onChange={(e) => setDeliveryField('address', e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="rfq-landmark">{t('logistics.landmark')}</label>
+                        <input
+                          id="rfq-landmark"
+                          type="text"
+                          placeholder={t('logistics.landmark.ph')}
+                          value={delivery.landmark}
+                          onChange={(e) => setDeliveryField('landmark', e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="rfq-location">{t('logistics.location')}</label>
+                        <input
+                          id="rfq-location"
+                          type="text"
+                          placeholder={t('logistics.location.ph')}
+                          value={delivery.location}
+                          onChange={(e) => setDeliveryField('location', e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="rfq-mode">{t('logistics.mode')}</label>
+                        <select
+                          id="rfq-mode"
+                          value={delivery.mode_of_transport}
+                          onChange={(e) => setDeliveryField('mode_of_transport', e.target.value)}
+                        >
+                          <option value="">{t('logistics.mode.placeholder')}</option>
+                          {TRANSPORT_MODES.map((mode) => (
+                            <option key={mode.value} value={mode.value}>
+                              {t(mode.labelKey)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="rfq-date">{t('logistics.date')}</label>
+                        <input
+                          id="rfq-date"
+                          type="date"
+                          value={delivery.preferred_delivery_date}
+                          onChange={(e) => setDeliveryField('preferred_delivery_date', e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group full">
+                        <label htmlFor="rfq-notes">{t('logistics.notes')}</label>
+                        <textarea
+                          id="rfq-notes"
+                          rows={3}
+                          placeholder={t('logistics.notes.ph')}
+                          value={delivery.notes}
+                          onChange={(e) => setDeliveryField('notes', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </fieldset>
                   <button
                     type="submit"
                     className="btn btn-primary btn-lg btn-block"

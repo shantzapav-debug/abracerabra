@@ -54,6 +54,7 @@ export function CartProvider({ children }) {
             lotSize: product.lotSize,
             unit: product.unit,
             qty,
+            note: '',
           },
         ]);
         toast(t('toast.added'), 'success');
@@ -77,6 +78,12 @@ export function CartProvider({ children }) {
     },
     [cart, t, toast],
   );
+
+  const updateCartNote = useCallback((productId, note) => {
+    setCart((prev) =>
+      prev.map((item) => (item.productId === productId ? { ...item, note } : item)),
+    );
+  }, []);
 
   const removeFromCart = useCallback(
     (productId) => {
@@ -107,6 +114,7 @@ export function CartProvider({ children }) {
         getCartItem,
         addToCart,
         updateCartQty,
+        updateCartNote,
         removeFromCart,
         clearCart,
         cartTotals,

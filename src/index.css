@@ -1114,6 +1114,34 @@ body.rtl .reveal-photos.is-in .placeholder { transform: none; }
   gap: 0.5rem;
   margin-top: 0.55rem;
 }
+.cart-line-note {
+  display: block;
+  margin-top: 0.65rem;
+}
+.cart-line-note span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.cart-line-note input {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+.rfq-delivery {
+  border: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding: 0.85rem 0.9rem 1rem;
+}
+.rfq-delivery legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
 .qty-control.qty-sm button { width: 28px; height: 32px; font-size: 0.9rem; }
 .qty-control.qty-sm input { width: 48px; height: 32px; font-size: 0.85rem; }
 

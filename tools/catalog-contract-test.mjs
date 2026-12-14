@@ -132,4 +132,47 @@ for (const lang of ["ja", "fr", "ar"]) {
   }
 }
 
+const formKeys = [
+  "form.company",
+  "form.company.ph",
+  "form.specification",
+  "form.specification.ph",
+  "form.lineNote",
+  "form.lineNote.ph",
+  "form.delivery",
+  "form.delivery.lead",
+  "form.fill",
+];
+for (const lang of ["en", "ja", "fr", "ar"]) {
+  for (const key of formKeys) {
+    assert.ok(I18N[lang][key], `${lang} missing ${key}`);
+  }
+}
+
+const { buildLead, leadToSheetsRow } = await import("../lib/quote.mjs");
+const sample = bundled.products[0];
+const lead = buildLead({
+  name: "A Buyer",
+  company: "Acme Ceramics",
+  email: "buyer@example.com",
+  specification: "92% alumina pin, ground",
+  cart: [{ product_id: sample.id, qty: sample.moq, note: "OD 10 mm" }],
+  delivery: { address: "Dock 2", mode_of_transport: "Sea", notes: "CIF" },
+}, bundled.products);
+assert.equal(lead.company, "Acme Ceramics");
+assert.equal(lead.specification, "92% alumina pin, ground");
+assert.equal(lead.cart[0].note, "OD 10 mm");
+assert.equal(lead.cart[0].product_id, sample.id);
+assert.equal(lead.delivery.mode_of_transport, "Sea");
+assert.equal(lead.delivery.address, "Dock 2");
+const rejectedMode = buildLead({
+  cart: [{ product_id: sample.id, qty: 1 }],
+  delivery: { mode_of_transport: "Teleport" },
+}, bundled.products);
+assert.equal(rejectedMode.delivery.mode_of_transport, "");
+const row = leadToSheetsRow(lead);
+assert.equal(row.company, "Acme Ceramics");
+assert.match(row.cart_json, /OD 10 mm/);
+assert.match(row.delivery_json, /Dock 2/);
+
 console.log("catalog contract ok");

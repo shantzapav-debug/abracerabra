@@ -58,9 +58,13 @@ export async function submitQuote(payload) {
     city: contact.city,
     email: contact.email,
     mobile: contact.mobile,
+    company: contact.company,
+    specification: payload.specification,
+    delivery: payload.delivery,
     cart: items.map((i) => ({
       product_id: i.productId || i.product_id || i.id,
       qty: i.qty,
+      note: i.note,
     })),
   };
 
