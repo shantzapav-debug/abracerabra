@@ -4,7 +4,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { submitQuote } from '../api';
-import { formatPrice } from '../utils';
 import ProductImage from '../components/ProductImage';
 import QtyControl from '../components/QtyControl';
 
@@ -162,7 +161,6 @@ export default function RfqCart() {
                         <Link to={`/product/${item.productId}`}>{item.name}</Link>
                       </h3>
                       <div className="meta">
-                        {formatPrice(item.indicativePrice, item.currency)} /{' '}
                         {item.unit} · {t('moq')} {item.moq}
                         {below && (
                           <span style={{ color: 'var(--danger)' }}>
@@ -194,13 +192,6 @@ export default function RfqCart() {
                         </button>
                       </div>
                     </div>
-                    <div className="line-price">
-                      {formatPrice(
-                        item.qty * item.indicativePrice,
-                        item.currency,
-                      )}
-                      <small>{t('price.indicative')}</small>
-                    </div>
                   </div>
                 );
               })
@@ -222,10 +213,6 @@ export default function RfqCart() {
                   <div className="row">
                     <span>{t('summary.units')}</span>
                     <strong>{totals.units}</strong>
-                  </div>
-                  <div className="row total">
-                    <span>{t('summary.est')}</span>
-                    <strong>{formatPrice(totals.est, totals.currency || 'INR')}</strong>
                   </div>
                   <p className="note">{t('summary.note')}</p>
                 </div>

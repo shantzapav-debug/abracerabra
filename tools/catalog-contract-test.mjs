@@ -91,6 +91,14 @@ assert.match(response.headers.get("cache-control") || "", /stale-while-revalidat
 const body = await response.json();
 assert.equal(body.products.length, bundled.products.length);
 assert.ok(body.categories.length >= 1);
+for (const product of body.products) {
+  assert.equal("indicativePrice" in product, false);
+  assert.equal("currency" in product, false);
+}
+for (const product of bundled.products) {
+  assert.equal("indicativePrice" in product, false);
+  assert.equal("currency" in product, false);
+}
 
 resetCatalogCache();
 process.env.SHEETS_APP_URL = "http://127.0.0.1:9/exec";

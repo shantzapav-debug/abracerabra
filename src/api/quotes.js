@@ -29,7 +29,7 @@ function mockSubmit(payload) {
     contact: payload.contact,
     items: payload.items,
     totals: payload.totals,
-    disclaimer: 'Indicative pricing — non-binding. No online payment.',
+    disclaimer: 'Quote on request. No online payment.',
   };
   const log = loadSubmissions();
   log.push(submission);

@@ -52,8 +52,6 @@ export function CartProvider({ children }) {
             image: product.image,
             moq: product.moq,
             lotSize: product.lotSize,
-            indicativePrice: product.indicativePrice,
-            currency: product.currency,
             unit: product.unit,
             qty,
           },
@@ -93,9 +91,7 @@ export function CartProvider({ children }) {
   const cartTotals = useCallback(() => {
     const items = cart.length;
     const units = cart.reduce((s, i) => s + i.qty, 0);
-    const est = cart.reduce((s, i) => s + i.qty * i.indicativePrice, 0);
-    const currency = cart[0]?.currency || 'INR';
-    return { items, units, est, currency };
+    return { items, units };
   }, [cart]);
 
   const validateCartMoq = useCallback(

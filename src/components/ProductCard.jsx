@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 import { useCatalog } from '../context/CatalogContext';
-import { formatPrice } from '../utils';
 import ProductImage from './ProductImage';
 
 export default function ProductCard({ product }) {
@@ -22,8 +21,7 @@ export default function ProductCard({ product }) {
           <Link to={`/product/${product.id}`}>{product.name}</Link>
         </h3>
         <div className="product-price">
-          <strong>{formatPrice(product.indicativePrice, product.currency)}</strong>
-          <span>{t('price.indicative')}</span>
+          <strong>{t('nav.request')}</strong>
         </div>
         <div className="product-meta">
           <span>
