@@ -4,8 +4,16 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/ProductCard';
 
-const SLIDE_MS = 800;
-const SLIDE_HOLD_MS = 4200;
+const HERO_VIDEOS = [
+  {
+    src: '/media/facility/grinding-ceramic-rod-video.mp4',
+    poster: '/media/facility/grinding-ceramic-rod-video-poster.jpg',
+  },
+  {
+    src: '/media/facility/sintering-furnace-video.mp4',
+    poster: '/media/facility/sintering-furnace-video-poster.jpg',
+  },
+];
 
 function Reveal({ className, children }) {
   const ref = useRef(null);
@@ -48,49 +56,56 @@ const CAPABILITIES = [
   'company.capability.export',
 ];
 
+function HeroBackground({ reduceMotion }) {
+  const videoRef = useRef(null);
+  const [index, setIndex] = useState(0);
+  const clip = HERO_VIDEOS[index];
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const node = videoRef.current;
+    if (!node) return undefined;
+    node.muted = true;
+    const play = node.play();
+    if (play) play.catch(() => {});
+    return undefined;
+  }, [index, reduceMotion]);
+
+  if (reduceMotion) {
+    return (
+      <div className="hero-bg" aria-hidden="true">
+        <img className="hero-video" src={clip.poster} alt="" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="hero-bg" aria-hidden="true">
+      <video
+        key={clip.src}
+        ref={videoRef}
+        className="hero-video"
+        autoPlay
+        muted
+        playsInline
+        preload="metadata"
+        poster={clip.poster}
+        src={clip.src}
+        onEnded={() => setIndex((current) => (current + 1) % HERO_VIDEOS.length)}
+      />
+    </div>
+  );
+}
+
 export default function Home() {
   const { t } = useLanguage();
   const { company, categories, products, categoryCount, loading } = useCatalog();
   const featured = products.slice(0, 4);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [slide, setSlide] = useState(0);
-  const [slideInstant, setSlideInstant] = useState(false);
-  const heroImages = [];
-  const seenCategories = new Set();
-  for (const product of products) {
-    if (!product.image || seenCategories.has(product.category)) continue;
-    seenCategories.add(product.category);
-    heroImages.push(product.image);
-    if (heroImages.length === 4) break;
-  }
-  const heroSlides = heroImages.length > 1 ? [...heroImages, heroImages[0]] : heroImages;
 
   useEffect(() => {
     setReduceMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
-
-  useEffect(() => {
-    if (reduceMotion || heroImages.length < 2) return undefined;
-    const timer = window.setInterval(() => {
-      setSlide((current) => current + 1);
-    }, SLIDE_HOLD_MS);
-    return () => window.clearInterval(timer);
-  }, [reduceMotion, heroImages.length]);
-
-  useEffect(() => {
-    if (slide < heroImages.length || heroImages.length < 2) return undefined;
-    const timer = window.setTimeout(() => {
-      setSlideInstant(true);
-      setSlide(0);
-    }, SLIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [slide, heroImages.length]);
-
-  useEffect(() => {
-    if (!slideInstant) return undefined;
-    const frame = requestAnimationFrame(() => setSlideInstant(false));
-    return () => cancelAnimationFrame(frame);
-  }, [slideInstant]);
 
   if (loading) return <div className="loading">{t('loading')}</div>;
 
@@ -106,18 +121,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        {heroSlides.length > 0 && (
-          <div className="hero-bg" aria-hidden="true">
-            <div
-              className={`hero-track${slideInstant ? ' is-instant' : ''}`}
-              style={{ transform: `translate3d(-${slide * 100}%, 0, 0)` }}
-            >
-              {heroSlides.map((src, index) => (
-                <img key={`${src}-${index}`} src={src} alt="" />
-              ))}
-            </div>
-          </div>
-        )}
+        <HeroBackground reduceMotion={reduceMotion} />
         <div className="container hero-inner">
           <p className="hero-eyebrow">{t('hero.eyebrow')}</p>
           <h1>{t('hero.headline')}</h1>
