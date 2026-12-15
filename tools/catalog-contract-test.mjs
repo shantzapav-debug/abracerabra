@@ -91,6 +91,14 @@ assert.match(response.headers.get("cache-control") || "", /stale-while-revalidat
 const body = await response.json();
 assert.equal(body.products.length, bundled.products.length);
 assert.ok(body.categories.length >= 1);
+for (const product of body.products) {
+  assert.equal("indicativePrice" in product, false);
+  assert.equal("currency" in product, false);
+}
+for (const product of bundled.products) {
+  assert.equal("indicativePrice" in product, false);
+  assert.equal("currency" in product, false);
+}
 
 resetCatalogCache();
 process.env.SHEETS_APP_URL = "http://127.0.0.1:9/exec";
@@ -123,5 +131,61 @@ for (const lang of ["ja", "fr", "ar"]) {
     assert.ok(I18N[lang][key], `${lang} missing ${key}`);
   }
 }
+
+const formKeys = [
+  "form.company",
+  "form.company.ph",
+  "form.specification",
+  "form.specification.ph",
+  "form.lineNote",
+  "form.lineNote.ph",
+  "form.delivery",
+  "form.delivery.lead",
+  "form.fill",
+];
+for (const lang of ["en", "ja", "fr", "ar"]) {
+  for (const key of formKeys) {
+    assert.ok(I18N[lang][key], `${lang} missing ${key}`);
+  }
+}
+
+const { buildLead, leadToSheetsRow } = await import("../lib/quote.mjs");
+const sample = bundled.products[0];
+const lead = buildLead({
+  name: "A Buyer",
+  company: "Acme Ceramics",
+  email: "buyer@example.com",
+  specification: "92% alumina pin, ground",
+  cart: [{ product_id: sample.id, qty: sample.moq, note: "OD 10 mm" }],
+  delivery: { address: "Dock 2", mode_of_transport: "Sea", notes: "CIF" },
+}, bundled.products);
+assert.equal(lead.company, "Acme Ceramics");
+assert.equal(lead.specification, "92% alumina pin, ground");
+assert.equal(lead.cart[0].note, "OD 10 mm");
+assert.equal(lead.cart[0].product_id, sample.id);
+assert.equal(lead.delivery.mode_of_transport, "Sea");
+assert.equal(lead.delivery.address, "Dock 2");
+const rejectedMode = buildLead({
+  cart: [{ product_id: sample.id, qty: 1 }],
+  delivery: { mode_of_transport: "Teleport" },
+}, bundled.products);
+assert.equal(rejectedMode.delivery.mode_of_transport, "");
+const row = leadToSheetsRow(lead);
+assert.equal(row.company, "Acme Ceramics");
+assert.match(row.cart_json, /OD 10 mm/);
+assert.match(row.delivery_json, /Dock 2/);
+
+const { formatQuoteEmail, QUOTE_NOTIFY_EMAIL } = await import("../lib/quote-mail.mjs");
+assert.equal(QUOTE_NOTIFY_EMAIL, "badari@abracerabra.com");
+const mail = formatQuoteEmail(lead);
+assert.match(mail.subject, /Acme Ceramics/);
+assert.match(mail.text, /OD 10 mm/);
+assert.match(mail.text, /buyer@example.com/);
+assert.match(mail.text, /Dock 2/);
+assert.match(mail.html, /<table/);
+assert.match(mail.html, /Requested products/);
+assert.match(mail.html, /Who requested/);
+assert.match(mail.html, /OD 10 mm/);
+assert.match(mail.html, /buyer@example.com/);
 
 console.log("catalog contract ok");

@@ -13,6 +13,11 @@ export default {
       return json(400, { detail: "Invalid JSON" });
     }
 
-    return json(200, await createQuote(body));
+    const result = await createQuote(body);
+    if (!result.success) {
+      const status = result.detail && result.detail.startsWith("A quote needs") ? 400 : 503;
+      return json(status, result);
+    }
+    return json(200, result);
   },
 };

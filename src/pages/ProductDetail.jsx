@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCatalog } from '../context/CatalogContext';
 import { useCart } from '../context/CartContext';
-import { formatPrice } from '../utils';
 import ProductImage from '../components/ProductImage';
 import QtyControl from '../components/QtyControl';
 
@@ -69,15 +68,9 @@ export default function ProductDetail() {
           <div className="detail-info">
             {cat && <div className="product-cat">{cat.name}</div>}
             <h1>{product.name}</h1>
-            <div className="indicative-price">
-              <span className="amount">
-                {formatPrice(product.indicativePrice, product.currency)}
-              </span>
-              <span className="unit">/ {product.unit}</span>
-              <span className="indicative-label">
-                {t('price.indicative')} · {t('price.nonbinding')}
-              </span>
-            </div>
+            <p className="product-price">
+              <strong>{t('nav.request')}</strong>
+            </p>
             <table className="spec-table">
               <tbody>
                 <tr>

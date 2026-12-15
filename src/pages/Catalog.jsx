@@ -27,7 +27,6 @@ export default function Catalog() {
             {t('catalog.stats', {
               products: products.length,
               categories: categories.length,
-              indicative: t('price.indicative'),
             })}
           </p>
         </div>
