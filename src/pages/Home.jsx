@@ -57,6 +57,16 @@ const CAPABILITIES = [
   'company.capability.export',
 ];
 
+const MARKS = [
+  'home.mark.sic',
+  'home.mark.alumina',
+  'home.mark.zirconia',
+  'home.mark.sinter',
+  'home.mark.grind',
+  'home.mark.plate',
+  'home.mark.city',
+];
+
 function HeroBackground({ reduceMotion }) {
   const videoRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -138,6 +148,18 @@ export default function Home() {
         <HeroBackground reduceMotion={reduceMotion} />
       </section>
 
+      <div className="material-marquee" aria-hidden="true">
+        <div className={`material-track${reduceMotion ? ' is-still' : ''}`}>
+          {[0, 1].map((copy) => (
+            <p key={copy}>
+              {MARKS.map((key) => (
+                <span key={`${copy}-${key}`}>{t(key)}</span>
+              ))}
+            </p>
+          ))}
+        </div>
+      </div>
+
       <section className="section intro-section">
         <div className="container">
           <Reveal className="intro-grid">
@@ -190,10 +212,10 @@ export default function Home() {
             </div>
             <Link to="/manufacturing" className="link-more">{t('mfg.seeAll')}</Link>
           </div>
-          <div className="mfg-grid">
-            {FACILITY_PHOTOS.map((photo) => (
-              <figure className="mfg-item" key={photo.name}>
-                <Link to="/manufacturing" className="mfg-thumb">
+          <div className="studio-reel">
+            {FACILITY_PHOTOS.map((photo, index) => (
+              <figure className="studio-frame" key={photo.name}>
+                <Link to="/manufacturing" className="studio-shot">
                   <picture>
                     <source srcSet={`${FACILITY_MEDIA}${photo.name}.webp`} type="image/webp" />
                     <img
@@ -205,6 +227,7 @@ export default function Home() {
                       decoding="async"
                     />
                   </picture>
+                  <span className="studio-index">{String(index + 1).padStart(2, '0')}</span>
                 </Link>
                 <figcaption>{t(photo.key)}</figcaption>
               </figure>
