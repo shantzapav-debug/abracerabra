@@ -1,7 +1,6 @@
 export const FACILITY_MEDIA = '/media/facility/';
 
 export const FACILITY_PHOTOS = [
-  { name: 'cylindrical-grinding-ceramic-rod', w: 1200, h: 1600, key: 'mfg.cap.grinding' },
   { name: 'finished-ceramic-rings', w: 1600, h: 1200, key: 'mfg.cap.rings' },
   { name: 'machining-ceramic-pin-chuck', w: 1200, h: 1600, key: 'mfg.cap.pin' },
   { name: 'ceramic-parts-cutting-mat', w: 1200, h: 1600, key: 'mfg.cap.mat' },
@@ -23,6 +22,5 @@ export const FACILITY_PHOTOS = [
 ];
 
 export const FACILITY_VIDEOS = [
-  { name: 'grinding-ceramic-rod-video', key: 'mfg.cap.videoGrinding' },
   { name: 'sintering-furnace-video', key: 'mfg.cap.videoFurnace' },
 ];

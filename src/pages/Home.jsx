@@ -7,10 +7,6 @@ import { FACILITY_MEDIA, FACILITY_PHOTOS } from '../data/facilityMedia';
 
 const HERO_VIDEOS = [
   {
-    src: '/media/facility/grinding-ceramic-rod-video.mp4',
-    poster: '/media/facility/grinding-ceramic-rod-video-poster.jpg',
-  },
-  {
     src: '/media/facility/sintering-furnace-video.mp4',
     poster: '/media/facility/sintering-furnace-video-poster.jpg',
   },
@@ -24,7 +20,7 @@ const FAMILIES = [
 ];
 
 const CHAPTERS = [
-  { num: '01', titleKey: 'home.chapter.grind', bodyKey: 'cat.band.grinding', photo: 'cylindrical-grinding-ceramic-rod' },
+  { num: '01', titleKey: 'home.chapter.grind', bodyKey: 'cat.band.grinding', photo: 'grinding-white-rings' },
   { num: '02', titleKey: 'home.chapter.sinter', bodyKey: 'home.chapter.sinter.body', photo: 'sintering-furnace-touch-panel' },
   { num: '03', titleKey: 'home.chapter.plate', bodyKey: 'home.chapter.plate.body', photo: 'plating-gold-bath' },
   { num: '04', titleKey: 'home.chapter.inspect', bodyKey: 'home.chapter.inspect.body', photo: 'inspection-bench' },
