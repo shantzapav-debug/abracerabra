@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import SiteCursor from './SiteCursor';
+import SiteIntro from './SiteIntro';
 import { useLanguage } from '../context/LanguageContext';
 import { funnelEventForPath, trackFunnel } from '../track';
 
@@ -30,6 +32,8 @@ export default function Layout() {
 
   return (
     <>
+      <SiteIntro />
+      <SiteCursor />
       <div className="top-banner" role="status">
         <span className="banner-note">{t('banner')}</span>
         <div className="lang-toggle" role="group" aria-label="Language">

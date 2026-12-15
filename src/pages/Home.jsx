@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCatalog } from '../context/CatalogContext';
+import { useMagnetic } from '../hooks/useMagnetic';
 import { FACILITY_MEDIA, FACILITY_PHOTOS } from '../data/facilityMedia';
 
 const HERO_VIDEOS = [
@@ -37,33 +38,38 @@ function useReduceMotion() {
   return reduceMotion;
 }
 
-function Reveal({ className = '', children, as: Tag = 'div' }) {
+function splitChars(text) {
+  return String(text || '')
+    .split(/(\s+)/)
+    .map((chunk, wordIndex) => {
+      if (/^\s+$/.test(chunk)) {
+        return (
+          <span className="char-space" key={`sp-${wordIndex}`}>
+            {'\u00A0'}
+          </span>
+        );
+      }
+      return (
+        <span className="char-word" key={`w-${wordIndex}`}>
+          {chunk.split('').map((char, charIndex) => (
+            <span className="char" key={`${charIndex}`}>
+              <span className="char-inner">{char}</span>
+            </span>
+          ))}
+        </span>
+      );
+    });
+}
+
+function MagneticLink({ to, className, children }) {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setShown(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setShown(true);
-        observer.disconnect();
-      },
-      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
+  useMagnetic(ref, 22);
   return (
-    <Tag ref={ref} className={`reveal${shown ? ' is-in' : ''}${className ? ` ${className}` : ''}`}>
-      {children}
-    </Tag>
+    <span ref={ref} className="magnetic-wrap">
+      <Link to={to} className={`magnetic ${className || ''}`.trim()}>
+        {children}
+      </Link>
+    </span>
   );
 }
 
@@ -107,31 +113,50 @@ function HeroStage({ reduceMotion }) {
 }
 
 function FilmStrip({ t, reduceMotion }) {
-  const railRef = useRef(null);
   const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const progressRef = useRef(null);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
-    const rail = railRef.current;
     const section = sectionRef.current;
-    if (!rail || !section) return undefined;
+    const track = trackRef.current;
+    if (!section || !track) return undefined;
+    if (reduceMotion || window.innerWidth < 981) return undefined;
+    let tween;
+    let alive = true;
 
-    const onScroll = () => {
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(section.offsetHeight - window.innerHeight, 1);
-      const progress = Math.min(Math.max(-rect.top / travel, 0), 1);
-      const max = rail.scrollWidth - rail.clientWidth;
-      rail.scrollLeft = progress * max;
-    };
+    (async () => {
+      const gsap = (await import('gsap')).default;
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      if (!alive) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const distance = () => Math.max(track.scrollWidth - window.innerWidth, 0);
+      tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${distance() * 1.15}`,
+          scrub: 0.65,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (progressRef.current) {
+              progressRef.current.style.transform = `scaleX(${self.progress})`;
+            }
+          },
+        },
+      });
+    })();
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      alive = false;
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, t]);
 
   return (
     <section className="film-pin" ref={sectionRef} aria-labelledby="home-workshop-title">
@@ -144,27 +169,32 @@ function FilmStrip({ t, reduceMotion }) {
               {t('mfg.seeAll')}
             </Link>
           </div>
+          <div className="film-progress" aria-hidden="true">
+            <span ref={progressRef} />
+          </div>
         </div>
-        <div className="film-rail" ref={railRef}>
-          {FACILITY_PHOTOS.map((photo, index) => (
-            <figure className="film-frame" key={photo.name}>
-              <Link to="/manufacturing" className="film-shot">
-                <picture>
-                  <source srcSet={`${FACILITY_MEDIA}${photo.name}.webp`} type="image/webp" />
-                  <img
-                    src={`${FACILITY_MEDIA}${photo.name}.jpg`}
-                    alt={t(photo.key)}
-                    width={photo.w}
-                    height={photo.h}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-                <span className="film-index">{String(index + 1).padStart(2, '0')}</span>
-              </Link>
-              <figcaption>{t(photo.key)}</figcaption>
-            </figure>
-          ))}
+        <div className="film-viewport">
+          <div className="film-track" ref={trackRef}>
+            {FACILITY_PHOTOS.map((photo, index) => (
+              <figure className="film-frame" key={photo.name}>
+                <Link to="/manufacturing" className="film-shot">
+                  <picture>
+                    <source srcSet={`${FACILITY_MEDIA}${photo.name}.webp`} type="image/webp" />
+                    <img
+                      src={`${FACILITY_MEDIA}${photo.name}.jpg`}
+                      alt={t(photo.key)}
+                      width={photo.w}
+                      height={photo.h}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <span className="film-index">{String(index + 1).padStart(2, '0')}</span>
+                </Link>
+                <figcaption>{t(photo.key)}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -176,11 +206,172 @@ export default function Home() {
   const { company, categories, products, categoryCount, loading } = useCatalog();
   const reduceMotion = useReduceMotion();
   const { pathname } = useLocation();
+  const pageRef = useRef(null);
+  const brandRef = useRef(null);
+  const headlineRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.classList.add('home-cinema');
     return () => document.documentElement.classList.remove('home-cinema');
   }, [pathname]);
+
+  useEffect(() => {
+    const bar = document.querySelector('.scroll-progress-bar');
+    if (!bar) return undefined;
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? window.scrollY / max : 0;
+      bar.style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [loading]);
+
+  useEffect(() => {
+    if (loading || reduceMotion) return undefined;
+    const root = pageRef.current;
+    if (!root) return undefined;
+    let ctx;
+    let alive = true;
+
+    (async () => {
+      const gsap = (await import('gsap')).default;
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      if (!alive) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        const brandChars = brandRef.current?.querySelectorAll('.char-inner') || [];
+        const headChars = headlineRef.current?.querySelectorAll('.char-inner') || [];
+        const introDone = sessionStorage.getItem('abra-intro') === '1';
+
+        gsap.fromTo(
+          brandChars,
+          { yPercent: 120, rotate: 8 },
+          {
+            yPercent: 0,
+            rotate: 0,
+            duration: 1.15,
+            ease: 'power4.out',
+            stagger: 0.035,
+            delay: introDone ? 0.1 : 1.7,
+          },
+        );
+
+        gsap.fromTo(
+          headChars,
+          { yPercent: 110 },
+          {
+            yPercent: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            stagger: 0.012,
+            delay: introDone ? 0.35 : 2.0,
+          },
+        );
+
+        gsap.fromTo(
+          '.cinema-lead, .cinema-copy .hero-actions, .cinema-scroll',
+          { autoAlpha: 0, y: 24 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            stagger: 0.08,
+            delay: introDone ? 0.55 : 2.2,
+          },
+        );
+
+        gsap.utils.toArray('.statement-line, .statement-body, .statement-block .kicker').forEach((node) => {
+          gsap.fromTo(
+            node,
+            { autoAlpha: 0, y: 48 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 1,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: node, start: 'top 85%' },
+            },
+          );
+        });
+
+        gsap.utils.toArray('.chapter').forEach((chapter) => {
+          const media = chapter.querySelector('.chapter-media');
+          const copy = chapter.querySelectorAll('.chapter-num, h2, p');
+          gsap.fromTo(
+            media,
+            { clipPath: 'inset(18% 18% 18% 18%)', scale: 1.12 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              scale: 1,
+              duration: 1.25,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: chapter, start: 'top 70%' },
+            },
+          );
+          gsap.fromTo(
+            copy,
+            { autoAlpha: 0, y: 40 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.9,
+              stagger: 0.08,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: chapter, start: 'top 72%' },
+            },
+          );
+        });
+
+        gsap.utils.toArray('.runway-band').forEach((band) => {
+          const media = band.querySelector('.runway-media');
+          const copy = band.querySelector('.runway-copy');
+          const flip = band.classList.contains('is-flip');
+          gsap.fromTo(
+            media,
+            { clipPath: flip ? 'inset(0 0 0 40%)' : 'inset(0 40% 0 0)' },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              duration: 1.2,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: band, start: 'top 75%' },
+            },
+          );
+          gsap.fromTo(
+            copy,
+            { autoAlpha: 0, x: flip ? -40 : 40 },
+            {
+              autoAlpha: 1,
+              x: 0,
+              duration: 1,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: band, start: 'top 75%' },
+            },
+          );
+        });
+
+        gsap.fromTo(
+          '.cta-cinema-inner > *',
+          { autoAlpha: 0, y: 36 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.9,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '.cta-cinema', start: 'top 75%' },
+          },
+        );
+      }, root);
+    })();
+
+    return () => {
+      alive = false;
+      ctx?.revert();
+    };
+  }, [loading, reduceMotion, t]);
 
   if (loading) return <div className="loading">{t('loading')}</div>;
 
@@ -194,20 +385,28 @@ export default function Home() {
   }).filter(Boolean);
 
   return (
-    <div className="home-cinema-page">
+    <div className="home-cinema-page" ref={pageRef}>
+      <div className="scroll-progress" aria-hidden="true">
+        <span className="scroll-progress-bar" />
+      </div>
+
       <section className="cinema-hero">
         <HeroStage reduceMotion={reduceMotion} />
         <div className="cinema-copy">
-          <p className="cinema-brand">Abracerabra</p>
-          <h1>{t('hero.headline')}</h1>
+          <p className="cinema-brand" ref={brandRef} aria-label="Abracerabra">
+            {splitChars('Abracerabra')}
+          </p>
+          <h1 ref={headlineRef} aria-label={t('hero.headline')}>
+            {splitChars(t('hero.headline'))}
+          </h1>
           <p className="cinema-lead">{t('hero.lead')}</p>
           <div className="hero-actions">
-            <Link to="/catalog" className="btn btn-light btn-lg">
+            <MagneticLink to="/catalog" className="btn btn-light btn-lg">
               {t('cat.viewProducts')}
-            </Link>
-            <Link to="/rfq-cart" className="btn btn-hero-secondary btn-lg">
+            </MagneticLink>
+            <MagneticLink to="/rfq-cart" className="btn btn-hero-secondary btn-lg">
               {t('nav.request')}
-            </Link>
+            </MagneticLink>
           </div>
         </div>
         <div className="cinema-scroll" aria-hidden="true">
@@ -217,20 +416,20 @@ export default function Home() {
 
       <section className="statement-section">
         <div className="container">
-          <Reveal className="statement-block">
+          <div className="statement-block">
             <p className="kicker">{t('cap.kicker')}</p>
             <h2>
               <span className="statement-line">{t('home.statement.a')}</span>
               <span className="statement-line is-accent">{t('home.statement.b')}</span>
             </h2>
             <p className="statement-body">{t('cap.intro.body')}</p>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="chapter-stack" aria-label={t('nav.manufacturing')}>
         {CHAPTERS.map((chapter, index) => (
-          <Reveal className={`chapter${index % 2 ? ' is-flip' : ''}`} key={chapter.num} as="article">
+          <article className={`chapter${index % 2 ? ' is-flip' : ''}`} key={chapter.num}>
             <div className="chapter-copy">
               <span className="chapter-num">{chapter.num}</span>
               <h2>{t(chapter.titleKey)}</h2>
@@ -249,7 +448,7 @@ export default function Home() {
                 />
               </picture>
             </div>
-          </Reveal>
+          </article>
         ))}
       </section>
 
@@ -257,7 +456,7 @@ export default function Home() {
 
       <section className="family-runway" aria-label={t('nav.products')}>
         <div className="container">
-          <Reveal className="section-header runway-head">
+          <div className="section-header runway-head">
             <div>
               <p className="kicker">{t('nav.products')}</p>
               <h2>{t('home.solution')}</h2>
@@ -265,14 +464,10 @@ export default function Home() {
             <Link to="/catalog" className="link-more">
               {t('cat.view')}
             </Link>
-          </Reveal>
+          </div>
         </div>
         {families.map((family, index) => (
-          <Reveal
-            className={`runway-band${index % 2 ? ' is-flip' : ''}`}
-            key={family.key}
-            as="article"
-          >
+          <article className={`runway-band${index % 2 ? ' is-flip' : ''}`} key={family.key}>
             <div className="runway-media">
               {family.sample ? (
                 <img src={family.sample.image} alt="" />
@@ -295,17 +490,17 @@ export default function Home() {
                 {t('cat.viewProducts')}
               </Link>
             </div>
-          </Reveal>
+          </article>
         ))}
       </section>
 
       <section className="about-strip">
         <div className="container about-strip-grid">
-          <Reveal>
+          <div>
             <p className="kicker">{t('about.title')}</p>
             <h2>{t('company.tagline')}</h2>
-          </Reveal>
-          <Reveal className="about-strip-copy">
+          </div>
+          <div className="about-strip-copy">
             <p>{t('company.about')}</p>
             <p>{t('company.about.p2')}</p>
             <ul className="about-meta">
@@ -315,20 +510,18 @@ export default function Home() {
                 {t('footer.established')} {company?.established}
               </li>
             </ul>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="cta-cinema">
         <div className="container cta-cinema-inner">
-          <Reveal>
-            <p className="kicker">{t('cta.kicker')}</p>
-            <h2>{t('cta.title')}</h2>
-            <p>{t('cta.body')}</p>
-            <Link to="/rfq-cart" className="btn btn-light btn-lg">
-              {t('cta.button')}
-            </Link>
-          </Reveal>
+          <p className="kicker">{t('cta.kicker')}</p>
+          <h2>{t('cta.title')}</h2>
+          <p>{t('cta.body')}</p>
+          <MagneticLink to="/rfq-cart" className="btn btn-light btn-lg">
+            {t('cta.button')}
+          </MagneticLink>
         </div>
       </section>
     </div>
