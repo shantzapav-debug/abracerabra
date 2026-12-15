@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/ProductCard';
+import { FACILITY_MEDIA, FACILITY_PHOTOS } from '../data/facilityMedia';
 
 const HERO_VIDEOS = [
   {
@@ -177,6 +178,38 @@ export default function Home() {
               </article>
             ))}
           </Reveal>
+        </div>
+      </section>
+
+      <section className="section mfg-section" aria-labelledby="home-workshop-title">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <p className="kicker">{t('nav.manufacturing')}</p>
+              <h2 id="home-workshop-title">{t('mfg.photos.title')}</h2>
+            </div>
+            <Link to="/manufacturing" className="link-more">{t('mfg.seeAll')}</Link>
+          </div>
+          <div className="mfg-grid">
+            {FACILITY_PHOTOS.map((photo) => (
+              <figure className="mfg-item" key={photo.name}>
+                <Link to="/manufacturing" className="mfg-thumb">
+                  <picture>
+                    <source srcSet={`${FACILITY_MEDIA}${photo.name}.webp`} type="image/webp" />
+                    <img
+                      src={`${FACILITY_MEDIA}${photo.name}.jpg`}
+                      alt={t(photo.key)}
+                      width={photo.w}
+                      height={photo.h}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </Link>
+                <figcaption>{t(photo.key)}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 

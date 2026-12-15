@@ -11,6 +11,7 @@ import ProductDetail from './pages/ProductDetail';
 import RfqCart from './pages/RfqCart';
 import Logistics from './pages/Logistics';
 import Manufacturing from './pages/Manufacturing';
+import Live from './pages/Live';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
                   <Route index element={<Home />} />
                   <Route path="catalog" element={<Catalog />} />
                   <Route path="manufacturing" element={<Manufacturing />} />
+        <Route path="live" element={<Live />} />
                   <Route path="category/:id" element={<Category />} />
                   <Route path="product/:id" element={<ProductDetail />} />
                   <Route path="rfq-cart" element={<RfqCart />} />

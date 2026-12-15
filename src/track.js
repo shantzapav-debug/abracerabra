@@ -5,6 +5,7 @@ const FUNNEL = new Set([
   'view_catalog',
   'view_product',
   'view_manufacturing',
+  'view_live',
   'view_rfq',
   'add_to_quote',
   'rfq_submit',
@@ -44,6 +45,7 @@ export function funnelEventForPath(pathname) {
   if (pathname === '/catalog' || pathname.startsWith('/category/')) return 'view_catalog';
   if (pathname.startsWith('/product/')) return 'view_product';
   if (pathname.startsWith('/manufacturing')) return 'view_manufacturing';
+  if (pathname.startsWith('/live')) return 'view_live';
   if (pathname.startsWith('/rfq-cart')) return 'view_rfq';
   return '';
 }
