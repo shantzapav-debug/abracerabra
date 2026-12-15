@@ -108,6 +108,221 @@ function HeroStage({ reduceMotion }) {
   );
 }
 
+function WorkshopReel({ t, reduceMotion }) {
+  const sectionRef = useRef(null);
+  const frameRef = useRef(null);
+  const videoRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const clip = HERO_VIDEOS[0];
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame || reduceMotion) return undefined;
+    let ctx;
+    let alive = true;
+
+    (async () => {
+      const gsap = (await import('gsap')).default;
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      if (!alive) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          frame,
+          { scale: 0.86, borderRadius: '2.4rem' },
+          {
+            scale: 1,
+            borderRadius: '0.35rem',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              end: 'center center',
+              scrub: 0.55,
+            },
+          },
+        );
+      }, section);
+    })();
+
+    return () => {
+      alive = false;
+      ctx?.revert();
+    };
+  }, [reduceMotion]);
+
+  const toggle = async () => {
+    if (reduceMotion) return;
+    const node = videoRef.current;
+    if (!node) return;
+    if (!node.paused) {
+      node.pause();
+      setPlaying(false);
+      return;
+    }
+    try {
+      node.muted = true;
+      await node.play();
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <section className="workshop-reel" ref={sectionRef} aria-labelledby="workshop-reel-title">
+      <div className="container reel-intro">
+        <p className="kicker">{t('home.reel.kicker')}</p>
+        <h2 id="workshop-reel-title">{t('home.reel.title')}</h2>
+        <p className="reel-lead">{t('home.reel.lead')}</p>
+      </div>
+      <div className="reel-stage">
+        <div className={`reel-frame${playing ? ' is-playing' : ''}`} ref={frameRef}>
+          <span className="reel-corner reel-corner-tl" aria-hidden="true" />
+          <span className="reel-corner reel-corner-tr" aria-hidden="true" />
+          <span className="reel-corner reel-corner-bl" aria-hidden="true" />
+          <span className="reel-corner reel-corner-br" aria-hidden="true" />
+          <video
+            ref={videoRef}
+            className="reel-video"
+            muted
+            playsInline
+            loop
+            preload="metadata"
+            poster={clip.poster}
+            src={clip.src}
+          />
+          {!playing && (
+            <button type="button" className="reel-play" onClick={toggle} aria-label={t('home.reel.play')}>
+              <span className="reel-play-ring" aria-hidden="true" />
+              <span className="reel-play-icon" aria-hidden="true" />
+            </button>
+          )}
+          {playing && (
+            <button type="button" className="reel-pause" onClick={toggle} aria-label={t('home.reel.pause')}>
+              {t('home.reel.pause')}
+            </button>
+          )}
+          <div className="reel-meta" aria-hidden="true">
+            <span>{t('home.reel.tag')}</span>
+            <span>01 / 01</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AssembleStage({ t, reduceMotion, products }) {
+  const sectionRef = useRef(null);
+  const stackRef = useRef(null);
+  const steps = [
+    { key: 'blank', labelKey: 'home.assemble.step1', photo: 'press-ceramic-bars' },
+    { key: 'grind', labelKey: 'home.assemble.step2', photo: 'grinding-white-rings' },
+    { key: 'plate', labelKey: 'home.assemble.step3', photo: 'plating-gold-rings' },
+    { key: 'check', labelKey: 'home.assemble.step4', photo: 'inspection-dial-gauge' },
+  ];
+  const lineup = products
+    .filter((product) => product.image && ['grinding-wheel', 'honing-stone', 'cutting-wheel'].includes(product.category))
+    .slice(0, 5);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stack = stackRef.current;
+    if (!section || !stack || reduceMotion || window.innerWidth < 981) return undefined;
+    if (!lineup.length) return undefined;
+    let ctx;
+    let alive = true;
+
+    (async () => {
+      const gsap = (await import('gsap')).default;
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      if (!alive) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        const cards = gsap.utils.toArray('.assemble-card');
+        const labels = gsap.utils.toArray('.assemble-step');
+        if (!cards.length) return;
+        gsap.set(cards, { autoAlpha: 0, y: 90, rotate: 10, scale: 0.88 });
+        gsap.set(cards[0], { autoAlpha: 1, y: 0, rotate: -6, scale: 1, x: -36 });
+        gsap.set(labels, { autoAlpha: 0.28 });
+        if (labels[0]) gsap.set(labels[0], { autoAlpha: 1 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${Math.round(window.innerHeight * 2.6)}`,
+            scrub: 0.75,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        cards.forEach((card, index) => {
+          if (index === 0) return;
+          const offset = index - (cards.length - 1) / 2;
+          tl.to(
+            card,
+            {
+              autoAlpha: 1,
+              y: index * 16,
+              x: offset * 48,
+              rotate: offset * 5,
+              scale: 1,
+              duration: 1.1,
+              ease: 'none',
+            },
+            index * 0.85,
+          );
+          if (labels[index]) {
+            tl.to(labels, { autoAlpha: 0.28, duration: 0.25 }, index * 0.85);
+            tl.to(labels[index], { autoAlpha: 1, duration: 0.25 }, index * 0.85);
+          }
+        });
+      }, section);
+      ScrollTrigger.refresh();
+    })();
+
+    return () => {
+      alive = false;
+      ctx?.revert();
+    };
+  }, [reduceMotion, lineup.length, t]);
+
+  if (!lineup.length) return null;
+
+  return (
+    <section className="assemble-pin" ref={sectionRef} aria-labelledby="assemble-title">
+      <div className="assemble-sticky">
+        <div className="assemble-copy">
+          <p className="kicker">{t('home.assemble.kicker')}</p>
+          <h2 id="assemble-title">{t('home.assemble.title')}</h2>
+          <p className="assemble-lead">{t('home.assemble.lead')}</p>
+          <ol className="assemble-steps">
+            {steps.map((step, index) => (
+              <li className="assemble-step" key={step.key}>
+                <span>0{index + 1}</span>
+                {t(step.labelKey)}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="assemble-stage" ref={stackRef}>
+          {lineup.map((product, index) => (
+            <figure className="assemble-card" key={product.id} style={{ zIndex: index + 1 }}>
+              <img src={product.image} alt="" loading="lazy" decoding="async" />
+              <figcaption>{product.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FilmStrip({ t, reduceMotion }) {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
@@ -422,6 +637,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <WorkshopReel t={t} reduceMotion={reduceMotion} />
+
+      <AssembleStage t={t} reduceMotion={reduceMotion} products={products} />
 
       <section className="chapter-stack" aria-label={t('nav.manufacturing')}>
         {CHAPTERS.map((chapter, index) => (
