@@ -89,7 +89,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && url.pathname === "/api/traffic") {
-      return send(res, 200, await funnelSummary(), { "Cache-Control": "no-store" });
+      const { sessionFromRequest } = await import("../lib/live-access.mjs");
+      const cookie = req.headers.cookie || "";
+      const allowed = sessionFromRequest({ headers: { get: (name) => (name === "cookie" ? cookie : "") } });
+      if (!allowed) return send(res, 401, { detail: "Sign in required" }, { "Cache-Control": "private, no-store" });
+      return send(res, 200, await funnelSummary(), { "Cache-Control": "private, no-store" });
     }
 
     if (req.method === "POST" && url.pathname === "/api/logistics") {

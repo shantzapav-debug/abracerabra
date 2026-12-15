@@ -1719,6 +1719,26 @@ body.rtl .lightbox-next span { display: inline-block; transform: scaleX(-1); }
 .live-card-accent { background: #00385f; color: #fff; border-color: #00385f; }
 .live-card-accent p { color: rgba(255, 255, 255, 0.78); }
 .live-note { margin-top: 1rem; color: var(--muted); }
+.live-gate {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 28rem;
+}
+.live-gate label { font-weight: 600; }
+.live-gate input {
+  border: 1px solid var(--line);
+  padding: 0.7rem 0.75rem;
+  font: inherit;
+}
+.live-signout {
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  color: var(--blue-800);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
 @media (max-width: 1020px) {
   .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -62,9 +62,6 @@ export default function Footer() {
               <Link to="/manufacturing">{t('nav.manufacturing')}</Link>
             </li>
             <li>
-              <Link to="/live">{t('nav.live')}</Link>
-            </li>
-            <li>
               <Link to="/rfq-cart">{t('nav.rfq')}</Link>
             </li>
           </ul>
