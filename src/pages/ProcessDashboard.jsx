@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../process.css';
 import { useToast } from '../context/ToastContext';
-import ClickSpark from '../components/studio/ClickSpark';
 import ScrollRuler from '../components/studio/ScrollRuler';
 import SpotlightCard from '../components/studio/SpotlightCard';
 import TiltedCard from '../components/studio/TiltedCard';
@@ -301,7 +300,6 @@ export default function ProcessDashboard() {
 
   return (
     <div className="proc-page" style={{ '--active-accent': activeAccent }}>
-      <ClickSpark accentColor={activeAccent} sparkColor="#0f172a" />
       <ScrollRuler accentColor={activeAccent} />
 
       {/* Colorful Studio Header & Work Order Control Bar */}

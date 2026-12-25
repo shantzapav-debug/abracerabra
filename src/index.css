@@ -117,8 +117,7 @@ h1, h2, h3, h4, .logo-text strong, .btn, .kicker {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(247, 246, 242, 0.92);
-  backdrop-filter: blur(16px);
+  background: rgba(247, 246, 242, 0.97);
   border-bottom: 1px solid var(--line);
   min-height: var(--header-h);
 }
@@ -2483,46 +2482,6 @@ html.intro-lock body {
   transform: scaleX(1);
 }
 
-.site-cursor {
-  display: none;
-}
-html.has-site-cursor,
-html.has-site-cursor body,
-html.has-site-cursor a,
-html.has-site-cursor button {
-  cursor: none;
-}
-html.has-site-cursor .site-cursor {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
-}
-.site-cursor-dot,
-.site-cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-  translate: -50% -50%;
-  will-change: transform;
-}
-.site-cursor-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--gold);
-}
-.site-cursor-ring {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(200, 164, 90, 0.85);
-  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-html.cursor-hover .site-cursor-ring {
-  background: rgba(200, 164, 90, 0.14);
-  border-color: var(--gold);
-}
 .magnetic-wrap { display: inline-flex; }
 .magnetic {
   display: inline-flex;

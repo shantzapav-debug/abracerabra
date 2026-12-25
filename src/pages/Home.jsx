@@ -429,14 +429,22 @@ export default function Home() {
   useEffect(() => {
     const bar = document.querySelector('.scroll-progress-bar');
     if (!bar) return undefined;
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? window.scrollY / max : 0;
       bar.style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [loading]);
 
   useEffect(() => {
@@ -454,43 +462,40 @@ export default function Home() {
       ctx = gsap.context(() => {
         const brandChars = brandRef.current?.querySelectorAll('.char-inner') || [];
         const headChars = headlineRef.current?.querySelectorAll('.char-inner') || [];
-        const introDone = sessionStorage.getItem('abra-intro') === '1';
 
         gsap.fromTo(
           brandChars,
-          { yPercent: 120, rotate: 8 },
+          { yPercent: 100 },
           {
             yPercent: 0,
-            rotate: 0,
-            duration: 1.15,
-            ease: 'power4.out',
-            stagger: 0.035,
-            delay: introDone ? 0.1 : 1.7,
+            duration: 0.7,
+            ease: 'power3.out',
+            stagger: 0.02,
           },
         );
 
         gsap.fromTo(
           headChars,
-          { yPercent: 110 },
+          { yPercent: 90 },
           {
             yPercent: 0,
-            duration: 0.9,
+            duration: 0.65,
             ease: 'power3.out',
-            stagger: 0.012,
-            delay: introDone ? 0.35 : 2.0,
+            stagger: 0.008,
+            delay: 0.12,
           },
         );
 
         gsap.fromTo(
           '.cinema-lead, .cinema-copy .hero-actions, .cinema-scroll',
-          { autoAlpha: 0, y: 24 },
+          { autoAlpha: 0, y: 18 },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.55,
             ease: 'power3.out',
-            stagger: 0.08,
-            delay: introDone ? 0.55 : 2.2,
+            stagger: 0.06,
+            delay: 0.2,
           },
         );
 
@@ -685,7 +690,7 @@ export default function Home() {
           <article className={`runway-band${index % 2 ? ' is-flip' : ''}`} key={family.key}>
             <div className="runway-media">
               {family.sample ? (
-                <img src={family.sample.image} alt="" />
+                <img src={family.sample.image} alt="" loading="lazy" decoding="async" />
               ) : (
                 <div className="placeholder" />
               )}
