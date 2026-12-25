@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { useLanguage } from './LanguageContext';
 import { useToast } from './ToastContext';
+import { trackFunnel } from '../track';
 
 const CART_KEY = 'abracerabra_rfq_cart';
 
@@ -52,14 +53,14 @@ export function CartProvider({ children }) {
             image: product.image,
             moq: product.moq,
             lotSize: product.lotSize,
-            indicativePrice: product.indicativePrice,
-            currency: product.currency,
             unit: product.unit,
             qty,
+            note: '',
           },
         ]);
         toast(t('toast.added'), 'success');
       }
+      trackFunnel('add_to_quote', { product: product.id, items: qty });
       return true;
     },
     [cart, t, toast],
@@ -80,6 +81,12 @@ export function CartProvider({ children }) {
     [cart, t, toast],
   );
 
+  const updateCartNote = useCallback((productId, note) => {
+    setCart((prev) =>
+      prev.map((item) => (item.productId === productId ? { ...item, note } : item)),
+    );
+  }, []);
+
   const removeFromCart = useCallback(
     (productId) => {
       setCart((prev) => prev.filter((i) => i.productId !== productId));
@@ -93,9 +100,7 @@ export function CartProvider({ children }) {
   const cartTotals = useCallback(() => {
     const items = cart.length;
     const units = cart.reduce((s, i) => s + i.qty, 0);
-    const est = cart.reduce((s, i) => s + i.qty * i.indicativePrice, 0);
-    const currency = cart[0]?.currency || 'INR';
-    return { items, units, est, currency };
+    return { items, units };
   }, [cart]);
 
   const validateCartMoq = useCallback(
@@ -111,6 +116,7 @@ export function CartProvider({ children }) {
         getCartItem,
         addToCart,
         updateCartQty,
+        updateCartNote,
         removeFromCart,
         clearCart,
         cartTotals,

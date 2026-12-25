@@ -22,7 +22,7 @@ export default function Header() {
   const [productsOpen, setProductsOpen] = useState(false);
   const [tapNav, setTapNav] = useState(false);
 
-  const productsActive = /^\/(catalog|category|product)(\/|$)/.test(pathname);
+  const productsActive = /^\/(category|product)(\/|$)/.test(pathname);
 
   useEffect(() => {
     const mobileLayout = window.matchMedia(MOBILE_NAV_QUERY);

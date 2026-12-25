@@ -8,13 +8,17 @@
     "build": "vite build",
     "api": "node tools/quote-api.mjs",
     "lint": "oxlint",
-    "test": "node tools/logistics-token-test.mjs && node tools/catalog-contract-test.mjs",
+    "test": "node tools/logistics-token-test.mjs && node tools/catalog-contract-test.mjs && node tools/live-access-test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
+    "gsap": "^3.15.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "resend": "^6.44.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

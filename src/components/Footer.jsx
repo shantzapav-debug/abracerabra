@@ -68,6 +68,9 @@ export default function Footer() {
           <p className="footer-disclaimer">{t('footer.disclaimer')}</p>
         </div>
       </div>
+      <div className="container">
+        <p className="footer-word">Abracerabra</p>
+      </div>
       <div className="footer-bottom">
         <div className="container">
           <span>

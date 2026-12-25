@@ -2,22 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 
-const MEDIA = '/media/facility/';
+import { FACILITY_MEDIA, FACILITY_PHOTOS, FACILITY_VIDEOS } from '../data/facilityMedia';
 
-const PHOTOS = [
-  { name: 'cylindrical-grinding-ceramic-rod', w: 1200, h: 1600, key: 'mfg.cap.grinding' },
-  { name: 'finished-ceramic-rings', w: 1600, h: 1200, key: 'mfg.cap.rings' },
-  { name: 'machining-ceramic-pin-chuck', w: 1200, h: 1600, key: 'mfg.cap.pin' },
-  { name: 'ceramic-parts-cutting-mat', w: 1200, h: 1600, key: 'mfg.cap.mat' },
-  { name: 'ceramic-parts-dark-mesh', w: 1200, h: 1600, key: 'mfg.cap.mesh' },
-  { name: 'sintering-furnace-controller', w: 800, h: 865, key: 'mfg.cap.furnace' },
-  { name: 'sintering-furnace-touch-panel', w: 1062, h: 1220, key: 'mfg.cap.furnacePanel' },
-];
-
-const VIDEOS = [
-  { name: 'grinding-ceramic-rod-video', key: 'mfg.cap.videoGrinding' },
-  { name: 'sintering-furnace-video', key: 'mfg.cap.videoFurnace' },
-];
+const MEDIA = FACILITY_MEDIA;
+const PHOTOS = FACILITY_PHOTOS;
+const VIDEOS = FACILITY_VIDEOS;
 
 function Lightbox({ index, onClose, onStep, t }) {
   const closeRef = useRef(null);

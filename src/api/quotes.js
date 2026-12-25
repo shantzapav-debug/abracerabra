@@ -29,7 +29,7 @@ function mockSubmit(payload) {
     contact: payload.contact,
     items: payload.items,
     totals: payload.totals,
-    disclaimer: 'Indicative pricing — non-binding. No online payment.',
+    disclaimer: 'Quote on request. No online payment.',
   };
   const log = loadSubmissions();
   log.push(submission);
@@ -58,9 +58,13 @@ export async function submitQuote(payload) {
     city: contact.city,
     email: contact.email,
     mobile: contact.mobile,
+    company: contact.company,
+    specification: payload.specification,
+    delivery: payload.delivery,
     cart: items.map((i) => ({
       product_id: i.productId || i.product_id || i.id,
       qty: i.qty,
+      note: i.note,
     })),
   };
 
@@ -69,13 +73,19 @@ export async function submitQuote(payload) {
       method: 'POST',
       body: JSON.stringify(body),
     });
+    if (!result?.success) {
+      const err = new Error(result?.detail || 'Quote could not be saved');
+      err.result = result;
+      throw err;
+    }
     return {
-      success: result.success,
+      success: true,
       lead_id: result.lead_id,
       ref: result.ref,
       submittedAt: new Date().toISOString(),
     };
   } catch (err) {
+    if (!import.meta.env.DEV) throw err;
     console.warn('[Abracerabra] quote API unreachable, using local mock', err);
     return mockSubmit(payload);
   }
