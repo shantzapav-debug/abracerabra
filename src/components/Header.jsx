@@ -108,9 +108,6 @@ export default function Header() {
           <NavLink to="/manufacturing" onClick={closeMenu}>
             {t('nav.manufacturing')}
           </NavLink>
-          <NavLink to="/process" onClick={closeMenu}>
-            {t('nav.process')}
-          </NavLink>
         </nav>
 
         <div className="header-actions">

@@ -135,11 +135,6 @@ export default function Manufacturing() {
           </nav>
           <h1>{t('mfg.title')}</h1>
           <p className="sub">{t('mfg.lead')}</p>
-          <div style={{ marginTop: '1.15rem' }}>
-            <Link to="/process" className="btn btn-primary">
-              {t('nav.process')} (14-Step Dashboard) →
-            </Link>
-          </div>
         </div>
       </div>
 

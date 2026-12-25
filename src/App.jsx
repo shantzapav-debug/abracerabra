@@ -13,7 +13,6 @@ const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const RfqCart = lazy(() => import('./pages/RfqCart'));
 const Logistics = lazy(() => import('./pages/Logistics'));
 const Manufacturing = lazy(() => import('./pages/Manufacturing'));
-const ProcessDashboard = lazy(() => import('./pages/ProcessDashboard'));
 const Live = lazy(() => import('./pages/Live'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -30,7 +29,6 @@ export default function App() {
                     <Route index element={<Home />} />
                     <Route path="catalog" element={<Catalog />} />
                     <Route path="manufacturing" element={<Manufacturing />} />
-                    <Route path="process" element={<ProcessDashboard />} />
                     <Route path="live" element={<Live />} />
                     <Route path="category/:id" element={<Category />} />
                     <Route path="product/:id" element={<ProductDetail />} />
